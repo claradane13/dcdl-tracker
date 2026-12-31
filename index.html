@@ -627,8 +627,8 @@
         toNext = nextRow.cost - cur;
       }
 
-      let nextGroup = "Maxed";
-      if (lvl < 25) {
+      let nextGroup = "Final Tier";
+      if (lvl < 21) {
         const targetLvl = Math.floor(lvl / 5) * 5 + 5;
         const targetRow = lookupTable(table, targetLvl);
         nextGroup = Math.max(0, targetRow.cum - total);
