@@ -244,11 +244,15 @@
       border-radius: 999px;
       font-weight: 600;
     }
-    .badge-mythicp { background: #4c1d95; color: #e9d5ff; }
-    .badge-mythic { background: #78350f; color: #fde68a; }
-    .badge-legendary { background: #1e3a8a; color: #bfdbfe; }
-    .badge-iconic { background: #7f1d1d; color: #fecaca; }
-    .badge-other { background: #334155; color: #e2e8f0; }
+    .badge-mythicp { background: linear-gradient(135deg, #991b1b, #e11d48); color: #fff1f2; border: 1px solid #fb7185; box-shadow: 0 0 6px rgba(225, 29, 72, 0.45); }
+    .badge-mythic { background: #7f1d1d; color: #fecaca; border: 1px solid #dc2626; }
+    .badge-legendary { background: #78350f; color: #fde68a; border: 1px solid #d97706; }
+    .badge-iconic { background: #1e3a8a; color: #bfdbfe; border: 1px solid #3b82f6; }
+    .badge-other { background: #334155; color: #e2e8f0; border: 1px solid #475569; }
+    .rarity-mythicp { border-color: #f43f5e !important; box-shadow: 0 0 6px rgba(244, 63, 94, 0.5); }
+    .rarity-mythic { border-color: #dc2626 !important; }
+    .rarity-legendary { border-color: #d97706 !important; }
+    .rarity-iconic { border-color: #3b82f6 !important; }
     .bar-bg {
       background: #0d1016;
       border-radius: 6px;
@@ -299,6 +303,20 @@
     }
     .kv span:first-child { color: var(--muted); }
     .kv span:last-child { font-weight: 600; }
+    .proj-up {
+      color: var(--green);
+      font-weight: 700;
+      font-size: 11px;
+      margin-left: 4px;
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      th, td { padding: 6px 8px; font-size: 12px; }
+      input[type="number"] { width: 64px; padding: 5px 6px; }
+      .avatar-img, .avatar-fallback { width: 26px; height: 26px; }
+      .hide-mobile { display: none; }
+    }
+
     .note {
       font-size: 12px;
       color: var(--muted);
@@ -581,10 +599,19 @@
       return `${folder}/${encodeURIComponent(name)}.png`;
     }
 
-    function avatarHtml(folder, name, sizeClass = "avatar-img", fallbackClass = "avatar-fallback") {
+    function avatarHtml(folder, name, sizeClass = "avatar-img", fallbackClass = "avatar-fallback", rarity = "") {
       const src = getImgSrc(folder, name);
       const initials = getInitials(name);
-      return `<img class="${sizeClass}" src="${src}" alt="${name}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><span class="${fallbackClass}" style="display:none;">${initials}</span>`;
+      const rCls = rarityBorderClass(rarity);
+      return `<img class="${sizeClass} ${rCls}" src="${src}" alt="${name}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" /><span class="${fallbackClass} ${rCls}" style="display:none;">${initials}</span>`;
+    }
+
+    function rarityBorderClass(t) {
+      if (t === "Mythic+") return "rarity-mythicp";
+      if (t === "Mythic") return "rarity-mythic";
+      if (t === "Legendary") return "rarity-legendary";
+      if (t === "Iconic") return "rarity-iconic";
+      return "";
     }
 
     function typeBadge(t) {
@@ -593,7 +620,16 @@
                 : t === "Legendary" ? "badge-legendary"
                 : t === "Iconic" ? "badge-iconic"
                 : "badge-other";
-      return `<span class="badge ${cls}">${t || "Other"}</span>`;
+      const label = t === "Mythic+" ? "⚡ Mythic+" : (t || "Other");
+      return `<span class="badge ${cls}">${label}</span>`;
+    }
+
+    function getProjectedLevel(table, total) {
+      let proj = 0;
+      for (const row of table) {
+        if (total >= row.cum) proj = row.level;
+      }
+      return proj;
     }
 
     function calcProgress(entry, table, unlockCost, maxTotal) {
@@ -613,6 +649,8 @@
           nextGroup: Math.max(0, groupTarget - total),
           neededMax: Math.max(0, maxTotal - total),
           stars: starInfo(""),
+          projectedLvl: total >= table[0].cum ? getProjectedLevel(table, total) : "",
+          projectedStars: total >= table[0].cum ? starInfo(getProjectedLevel(table, total)) : starInfo(""),
           pct: Math.min(100, Math.round((total / maxTotal) * 100))
         };
       }
@@ -643,6 +681,8 @@
         nextGroup,
         neededMax,
         stars: starInfo(lvl),
+        projectedLvl: getProjectedLevel(table, total),
+        projectedStars: starInfo(getProjectedLevel(table, total)),
         pct: Math.min(100, Math.round((total / maxTotal) * 100))
       };
     }
@@ -706,9 +746,9 @@
         const safeName = c.name.replace(/'/g, "\'");
         return `
           <tr>
-            <td><div class="avatar-wrap">${avatarHtml('characters', c.name)}<span class="name-link" onclick="openProfile('${safeName}')">${c.name}</span></div></td>
+            <td><div class="avatar-wrap">${avatarHtml('characters', c.name, 'avatar-img', 'avatar-fallback', c.type)}<span class="name-link" onclick="openProfile('${safeName}')">${c.name}</span></div></td>
             <td>${typeBadge(c.type)}</td>
-            <td><input type="number" min="0" max="25" placeholder="—" value="${p.lvl}" onchange="updateEntry('roster','${safeName}','level',this.value)" /></td>
+            <td><input type="number" min="0" max="25" placeholder="—" value="${p.lvl}" onchange="updateEntry('roster','${safeName}','level',this.value)" />${p.projectedLvl !== "" && p.projectedLvl > (p.lvl === "" ? -1 : p.lvl) ? `<span class="proj-up" title="Projected: ${p.projectedStars.label}">→ ${p.projectedLvl}</span>` : ""}</td>
             <td><input type="number" min="0" value="${p.cur}" onchange="updateEntry('roster','${safeName}','cur',this.value)" /></td>
             <td>${p.total.toLocaleString()}</td>
             <td>${p.toNext}</td>
@@ -752,9 +792,9 @@
         const safeName = c.name.replace(/'/g, "\'");
         return `
           <tr>
-            <td><div class="avatar-wrap">${avatarHtml('legacy', c.name)}<span class="name-link" onclick="openProfile('${safeName}')">${c.name}</span></div></td>
+            <td><div class="avatar-wrap">${avatarHtml('legacy', c.name, 'avatar-img', 'avatar-fallback', c.type)}<span class="name-link" onclick="openProfile('${safeName}')">${c.name}</span></div></td>
             <td>${typeBadge(c.type)}</td>
-            <td><input type="number" min="0" max="25" placeholder="—" value="${p.lvl}" onchange="updateEntry('legacy','${safeName}','level',this.value)" /></td>
+            <td><input type="number" min="0" max="25" placeholder="—" value="${p.lvl}" onchange="updateEntry('legacy','${safeName}','level',this.value)" />${p.projectedLvl !== "" && p.projectedLvl > (p.lvl === "" ? -1 : p.lvl) ? `<span class="proj-up" title="Projected: ${p.projectedStars.label}">→ ${p.projectedLvl}</span>` : ""}</td>
             <td><input type="number" min="0" value="${p.cur}" onchange="updateEntry('legacy','${safeName}','cur',this.value)" /></td>
             <td>${p.total.toLocaleString()}</td>
             <td>${p.toNext}</td>
@@ -912,7 +952,7 @@
         html += `
           <div class="modal-card">
             <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
-              ${avatarHtml('characters', c.name, 'modal-portrait', 'modal-portrait-fallback')}
+              ${avatarHtml('characters', c.name, 'modal-portrait', 'modal-portrait-fallback', c.type)}
               <div style="flex:1;display:flex;justify-content:space-between;align-items:center;">
                 <strong style="font-size:13px;color:var(--muted);text-transform:uppercase;">Character Shards</strong>
                 ${typeBadge(c.type)}
@@ -920,6 +960,7 @@
             </div>
             <div class="kv"><span>Star Level</span><span>${p.stars.emojis || p.stars.label}</span></div>
             <div class="kv"><span>Level</span><span>${p.lvl === "" ? "Locked" : p.lvl}</span></div>
+            ${p.projectedLvl !== "" && p.projectedLvl > (p.lvl === "" ? -1 : p.lvl) ? `<div class="kv"><span>Projected Level</span><span style="color:var(--green)">Lvl ${p.projectedLvl} ${p.projectedStars.emojis || p.projectedStars.label}</span></div>` : ""}
             <div class="kv"><span>Total Shards</span><span>${p.total.toLocaleString()} / 1,040 (${p.pct}%)</span></div>
             <div class="kv"><span>To Next Level</span><span>${p.toNext}</span></div>
             <div class="kv"><span>Next Star Group</span><span>${p.nextGroup}</span></div>
@@ -933,7 +974,7 @@
         html += `
           <div class="modal-card">
             <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
-              ${avatarHtml('legacy', l.name, 'modal-portrait', 'modal-portrait-fallback')}
+              ${avatarHtml('legacy', l.name, 'modal-portrait', 'modal-portrait-fallback', l.type)}
               <div style="flex:1;display:flex;justify-content:space-between;align-items:center;">
                 <strong style="font-size:13px;color:var(--muted);text-transform:uppercase;">Legacy Piece (Eyes)</strong>
                 ${typeBadge(l.type)}
@@ -941,6 +982,7 @@
             </div>
             <div class="kv"><span>Star Level</span><span>${p.stars.emojis || p.stars.label}</span></div>
             <div class="kv"><span>Level</span><span>${p.lvl === "" ? "Locked" : p.lvl}</span></div>
+            ${p.projectedLvl !== "" && p.projectedLvl > (p.lvl === "" ? -1 : p.lvl) ? `<div class="kv"><span>Projected Level</span><span style="color:var(--green)">Lvl ${p.projectedLvl} ${p.projectedStars.emojis || p.projectedStars.label}</span></div>` : ""}
             <div class="kv"><span>Total Eyes</span><span>${p.total.toLocaleString()} / 2,200 (${p.pct}%)</span></div>
             <div class="kv"><span>To Next Level</span><span>${p.toNext}</span></div>
             <div class="kv"><span>To Next 5-Star (Skill)</span><span>${p.nextGroup}</span></div>
