@@ -63,6 +63,35 @@
       border-radius: 999px;
       font-weight: 600;
     }
+    .account-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .account-switcher label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+    .account-switcher select {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      padding: 2px 4px;
+      outline: none;
+    }
+    .account-switcher button {
+      padding: 3px 7px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
     .backup-actions {
       display: flex;
       flex-wrap: wrap;
@@ -347,6 +376,13 @@
       <h1>DC: Dark Legion Tracker</h1>
       <span>Community Edition</span>
     </div>
+    <div class="account-switcher">
+      <label for="accountSelect">Account</label>
+      <select id="accountSelect" onchange="switchAccount(this.value)"></select>
+      <button onclick="addAccount()" title="Add a new account">+ New</button>
+      <button onclick="renameAccount()" title="Rename current account">✎</button>
+      <button class="danger" onclick="deleteAccount()" title="Delete current account">🗑</button>
+    </div>
     <div class="backup-actions">
       <button onclick="copySaveCode()" title="Copy a short code to paste on your phone">Copy Save Code</button>
       <button onclick="pasteSaveCode()" title="Paste a save code from your PC">Paste Save Code</button>
@@ -545,8 +581,8 @@
 
     const STORAGE_KEY = "dcdl_syn_tracker_v1";
 
-    // Default empty state
-    function defaultState() {
+    // Default empty single-account state
+    function defaultAccountState() {
       return {
         roster: {},       // name -> { level: ""|number, cur: number }
         legacy: {},       // name -> { level: ""|number, cur: number }
@@ -557,20 +593,117 @@
       };
     }
 
-    let state = loadState();
+    // Default multi-account store
+    function defaultStore() {
+      return {
+        activeAccount: "Main",
+        accounts: {
+          "Main": defaultAccountState()
+        }
+      };
+    }
 
-    function loadState() {
+    // Normalize either old single-account format or new multi-account format
+    function normalizeStore(parsed) {
+      if (!parsed || typeof parsed !== "object") return defaultStore();
+      if (parsed.accounts && typeof parsed.accounts === "object") {
+        const names = Object.keys(parsed.accounts);
+        if (names.length === 0) return defaultStore();
+        const accounts = {};
+        names.forEach(n => {
+          accounts[n] = Object.assign(defaultAccountState(), parsed.accounts[n] || {});
+        });
+        const activeAccount = accounts[parsed.activeAccount] ? parsed.activeAccount : names[0];
+        return { activeAccount, accounts };
+      }
+      // Legacy single-account data -> automatically wrap into "Main"
+      return {
+        activeAccount: "Main",
+        accounts: {
+          "Main": Object.assign(defaultAccountState(), parsed)
+        }
+      };
+    }
+
+    let store = loadStore();
+    let state = store.accounts[store.activeAccount];
+
+    function loadStore() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        return Object.assign(defaultState(), JSON.parse(raw));
+        if (!raw) return defaultStore();
+        return normalizeStore(JSON.parse(raw));
       } catch (e) {
-        return defaultState();
+        return defaultStore();
       }
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      store.accounts[store.activeAccount] = state;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    }
+
+    function renderAccountSwitcher() {
+      const sel = document.getElementById("accountSelect");
+      if (!sel) return;
+      const names = Object.keys(store.accounts);
+      sel.innerHTML = names.map(n =>
+        `<option value="${n.replace(/"/g, '&quot;')}" ${n === store.activeAccount ? 'selected' : ''}>${n}</option>`
+      ).join("");
+    }
+
+    function switchAccount(name) {
+      if (!store.accounts[name]) return;
+      store.activeAccount = name;
+      state = store.accounts[name];
+      saveState();
+      renderAll();
+    }
+
+    function addAccount() {
+      const name = prompt("Name for the new account (e.g., Alt, Server 2):");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (store.accounts[clean]) {
+        alert("An account with that name already exists.");
+        return;
+      }
+      store.accounts[clean] = defaultAccountState();
+      store.activeAccount = clean;
+      state = store.accounts[clean];
+      saveState();
+      renderAll();
+    }
+
+    function renameAccount() {
+      const current = store.activeAccount;
+      const next = prompt("Rename account:", current);
+      if (!next || !next.trim() || next.trim() === current) return;
+      const clean = next.trim();
+      if (store.accounts[clean]) {
+        alert("An account with that name already exists.");
+        return;
+      }
+      store.accounts[clean] = store.accounts[current];
+      delete store.accounts[current];
+      store.activeAccount = clean;
+      state = store.accounts[clean];
+      saveState();
+      renderAll();
+    }
+
+    function deleteAccount() {
+      const names = Object.keys(store.accounts);
+      if (names.length <= 1) {
+        alert("You must keep at least one account.");
+        return;
+      }
+      if (!confirm(`Delete account "${store.activeAccount}" and all its data?`)) return;
+      delete store.accounts[store.activeAccount];
+      store.activeAccount = Object.keys(store.accounts)[0];
+      state = store.accounts[store.activeAccount];
+      saveState();
+      renderAll();
     }
 
     // Helpers
@@ -1035,7 +1168,8 @@
     // Export / Import / Reset (including Copy/Paste Save Code for easy PC -> Phone sync)
     function copySaveCode() {
       try {
-        const json = JSON.stringify(state);
+        store.accounts[store.activeAccount] = state;
+        const json = JSON.stringify(store);
         const code = btoa(unescape(encodeURIComponent(json)));
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(code).then(() => {
@@ -1058,7 +1192,13 @@
         const json = decodeURIComponent(escape(atob(code.trim())));
         const parsed = JSON.parse(json);
         if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid");
-        state = Object.assign(defaultState(), parsed);
+        if (parsed.accounts && typeof parsed.accounts === "object") {
+          store = normalizeStore(parsed);
+          state = store.accounts[store.activeAccount];
+        } else {
+          state = Object.assign(defaultAccountState(), parsed);
+          store.accounts[store.activeAccount] = state;
+        }
         saveState();
     
     // Keyboard navigation for fast bulk editing on PC (Enter / ArrowDown / ArrowUp)
@@ -1094,7 +1234,7 @@
     }
 
     function exportSave() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify((store.accounts[store.activeAccount] = state, store), null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "dc-dark-legion-save.json";
@@ -1107,7 +1247,14 @@
       const reader = new FileReader();
       reader.onload = ev => {
         try {
-          state = Object.assign(defaultState(), JSON.parse(ev.target.result));
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.accounts && typeof parsed.accounts === "object") {
+            store = normalizeStore(parsed);
+            state = store.accounts[store.activeAccount];
+          } else {
+            state = Object.assign(defaultAccountState(), parsed);
+            store.accounts[store.activeAccount] = state;
+          }
           saveState();
           renderAll();
           alert("Save imported!");
@@ -1120,13 +1267,15 @@
     }
 
     function resetAll() {
-      if (!confirm("Reset all saved levels, shards, eyes, and plans?")) return;
-      state = defaultState();
+      if (!confirm(`Reset all saved levels, shards, eyes, and plans for "${store.activeAccount}"?`)) return;
+      state = defaultAccountState();
+      store.accounts[store.activeAccount] = state;
       saveState();
       renderAll();
     }
 
     function renderAll() {
+      renderAccountSwitcher();
       renderRoster();
       renderLegacy();
       renderAnvilPlans();
