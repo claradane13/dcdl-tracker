@@ -578,7 +578,7 @@
     }
 
     function getImgSrc(folder, name) {
-      return `images/${folder}/${encodeURIComponent(name)}.png`;
+      return `${folder}/${encodeURIComponent(name)}.png`;
     }
 
     function avatarHtml(folder, name, sizeClass = "avatar-img", fallbackClass = "avatar-fallback") {
