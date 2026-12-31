@@ -323,6 +323,17 @@
       .hide-mobile { display: none; }
     }
 
+    .req-lock {
+      display: inline-block;
+      font-size: 10px;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 999px;
+      padding: 1px 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
     .note {
       font-size: 12px;
       color: var(--muted);
@@ -528,7 +539,7 @@
     // MASTER REFERENCE DATA (Update only this block when new characters drop)
     // =========================================================================
     const CHARACTERS = [{"name": "Aquaman", "type": "Mythic"}, {"name": "Arsenal", "type": "Mythic"}, {"name": "Artemis", "type": "Mythic+"}, {"name": "Atom", "type": "Legendary"}, {"name": "Bane", "type": "Mythic"}, {"name": "Batgirl", "type": "Mythic"}, {"name": "Batman", "type": "Mythic"}, {"name": "Batman Death Metal", "type": "Iconic"}, {"name": "Batman Knightfight", "type": "Mythic+"}, {"name": "Black Adam", "type": "Legendary"}, {"name": "Black Canary", "type": "Mythic"}, {"name": "Blue Beetle", "type": "Mythic+"}, {"name": "Beast Boy", "type": "Mythic+"}, {"name": "Captain Cold", "type": "Legendary"}, {"name": "Catwoman", "type": "Legendary"}, {"name": "Constantine", "type": "Mythic+"}, {"name": "Cyborg", "type": "Mythic"}, {"name": "Deadshot", "type": "Mythic"}, {"name": "Deathstroke", "type": "Mythic+"}, {"name": "Doctor Fate", "type": "Mythic"}, {"name": "Green Arrow", "type": "Legendary"}, {"name": "Green Lantern", "type": "Mythic+"}, {"name": "Green Lantern John Stewart", "type": "Mythic+"}, {"name": "Harley Quinn", "type": "Mythic+"}, {"name": "Hawkgirl", "type": "Mythic+"}, {"name": "Killer Croc", "type": "Legendary"}, {"name": "Krypto", "type": "Mythic"}, {"name": "Lex Luthor", "type": "Mythic"}, {"name": "Lobo", "type": "Mythic+"}, {"name": "Martian Manhunter", "type": "Mythic+"}, {"name": "Mera", "type": "Legendary"}, {"name": "Mr Freeze", "type": "Mythic+"}, {"name": "Nightwing", "type": "Mythic+"}, {"name": "Nurse Harley", "type": "Mythic+"}, {"name": "Orphan", "type": "Mythic+"}, {"name": "Poison Ivy", "type": "Mythic"}, {"name": "Queen Hippolyta", "type": "Mythic+"}, {"name": "Raven", "type": "Mythic"}, {"name": "Ra's Al Ghul", "type": "Mythic+"}, {"name": "Red Hood", "type": "Mythic"}, {"name": "Red Hood Knightfight", "type": "Mythic+"}, {"name": "Red Robin", "type": "Mythic"}, {"name": "Robin", "type": "Mythic"}, {"name": "Robin (Dick Grayson)", "type": "Mythic+"}, {"name": "Scarecrow", "type": "Mythic+"}, {"name": "Shazam", "type": "Mythic"}, {"name": "Sinestro", "type": "Mythic+"}, {"name": "Starfire", "type": "Mythic+"}, {"name": "Stargirl", "type": "Mythic"}, {"name": "Superboy", "type": "Mythic+"}, {"name": "Supergirl", "type": "Mythic+"}, {"name": "Supergirl Woman of Tomorrow", "type": "Iconic"}, {"name": "Superman", "type": "Mythic+"}, {"name": "Death Metal Superman", "type": "Iconic"}, {"name": "Swamp Thing", "type": "Mythic+"}, {"name": "Talia Al Ghul", "type": "Mythic+"}, {"name": "The Flash", "type": "Mythic"}, {"name": "The Flash (Wally)", "type": "Mythic+"}, {"name": "The Joker", "type": "Mythic+"}, {"name": "The Penguin", "type": "Mythic"}, {"name": "The Riddler", "type": "Mythic+"}, {"name": "Two-Face", "type": "Mythic"}, {"name": "Vixen", "type": "Legendary"}, {"name": "Death Metal Wonder Woman", "type": "Iconic"}, {"name": "Wonder Girl", "type": "Mythic"}, {"name": "Wonder Woman", "type": "Mythic"}, {"name": "Zatanna", "type": "Mythic+"}];
-    const LEGACY_PIECES = [{"name": "Aquaman", "type": "Mythic+"}, {"name": "Artemis", "type": "Mythic+"}, {"name": "Batgirl", "type": "Mythic+"}, {"name": "Batman", "type": "Mythic+"}, {"name": "Batman Death Metal", "type": "Iconic"}, {"name": "Batman Knightfight", "type": "Mythic+"}, {"name": "Beast Boy", "type": "Mythic+"}, {"name": "Black Canary", "type": "Mythic+"}, {"name": "Blue Beetle", "type": "Mythic+"}, {"name": "Constantine", "type": "Mythic+"}, {"name": "Death Metal Superman", "type": "Iconic"}, {"name": "Death Metal Wonder Woman", "type": "Iconic"}, {"name": "Deathstroke", "type": "Mythic+"}, {"name": "Doctor Fate", "type": "Mythic"}, {"name": "Green Lantern John Stewart", "type": "Mythic+"}, {"name": "Green Lantern", "type": "Mythic+"}, {"name": "Harley Quinn", "type": "Mythic+"}, {"name": "Hawkgirl", "type": "Mythic+"}, {"name": "Lobo", "type": "Mythic+"}, {"name": "Martian Manhunter", "type": "Mythic+"}, {"name": "Mr Freeze", "type": "Mythic+"}, {"name": "Nightwing", "type": "Mythic+"}, {"name": "Nurse Harley", "type": "Mythic+"}, {"name": "Orphan", "type": "Mythic+"}, {"name": "Queen Hippolyta", "type": "Mythic+"}, {"name": "Ra's Al Ghul", "type": "Mythic+"}, {"name": "Red Hood Knightfight", "type": "Mythic+"}, {"name": "Red Robin", "type": "Mythic"}, {"name": "Robin (Dick Grayson)", "type": "Mythic+"}, {"name": "Scarecrow", "type": "Mythic+"}, {"name": "Sinestro", "type": "Mythic+"}, {"name": "Starfire", "type": "Mythic+"}, {"name": "Superboy", "type": "Mythic+"}, {"name": "Supergirl", "type": "Mythic+"}, {"name": "Supergirl Woman of Tomorrow", "type": "Mythic+"}, {"name": "Superman", "type": "Mythic+"}, {"name": "Swamp Thing", "type": "Mythic+"}, {"name": "Talia Al Ghul", "type": "Mythic+"}, {"name": "The Flash", "type": "Mythic"}, {"name": "The Flash (Wally)", "type": "Mythic+"}, {"name": "The Joker", "type": "Mythic+"}, {"name": "The Riddler", "type": "Mythic+"}, {"name": "Zatanna", "type": "Mythic+"}];
+    const LEGACY_PIECES = [{"name": "Aquaman", "type": "Mythic+"}, {"name": "Artemis", "type": "Mythic+"}, {"name": "Batgirl", "type": "Mythic+"}, {"name": "Batman", "type": "Mythic+"}, {"name": "Batman Death Metal", "type": "Iconic"}, {"name": "Batman Knightfight", "type": "Mythic+"}, {"name": "Beast Boy", "type": "Mythic+"}, {"name": "Black Canary", "type": "Mythic+"}, {"name": "Blue Beetle", "type": "Mythic+"}, {"name": "Constantine", "type": "Mythic+"}, {"name": "Death Metal Superman", "type": "Iconic"}, {"name": "Death Metal Wonder Woman", "type": "Iconic"}, {"name": "Deathstroke", "type": "Mythic+"}, {"name": "Doctor Fate", "type": "Mythic"}, {"name": "Green Lantern John Stewart", "type": "Mythic+"}, {"name": "Green Lantern", "type": "Mythic+"}, {"name": "Harley Quinn", "type": "Mythic+"}, {"name": "Hawkgirl", "type": "Mythic+"}, {"name": "Lobo", "type": "Mythic+"}, {"name": "Martian Manhunter", "type": "Mythic+"}, {"name": "Mr Freeze", "type": "Mythic+"}, {"name": "Nightwing", "type": "Mythic+"}, {"name": "Nurse Harley", "type": "Mythic+"}, {"name": "Orphan", "type": "Mythic+"}, {"name": "Queen Hippolyta", "type": "Mythic+"}, {"name": "Ra's Al Ghul", "type": "Mythic+"}, {"name": "Red Hood Knightfight", "type": "Mythic+"}, {"name": "Red Robin", "type": "Mythic"}, {"name": "Robin (Dick Grayson)", "type": "Mythic+"}, {"name": "Scarecrow", "type": "Mythic+"}, {"name": "Sinestro", "type": "Mythic+"}, {"name": "Starfire", "type": "Mythic+"}, {"name": "Superboy", "type": "Mythic+"}, {"name": "Supergirl", "type": "Mythic+"}, {"name": "Supergirl Woman of Tomorrow", "type": "Mythic+"}, {"name": "Superman", "type": "Mythic+"}, {"name": "Superman (Solar Recovery Suit)", "type": "Mythic+", "owner": "Superman", "img": "Solar Recovery Suit", "requires": {"name": "Superman", "level": 15}}, {"name": "Swamp Thing", "type": "Mythic+"}, {"name": "Talia Al Ghul", "type": "Mythic+"}, {"name": "The Flash", "type": "Mythic"}, {"name": "The Flash (Wally)", "type": "Mythic+"}, {"name": "The Joker", "type": "Mythic+"}, {"name": "The Riddler", "type": "Mythic+"}, {"name": "Zatanna", "type": "Mythic+"}];
     const SHARD_TABLE = [{"level": 0, "cost": 40, "cum": 40}, {"level": 1, "cost": 2, "cum": 42}, {"level": 2, "cost": 3, "cum": 45}, {"level": 3, "cost": 5, "cum": 50}, {"level": 4, "cost": 10, "cum": 60}, {"level": 5, "cost": 20, "cum": 80}, {"level": 6, "cost": 20, "cum": 100}, {"level": 7, "cost": 20, "cum": 120}, {"level": 8, "cost": 20, "cum": 140}, {"level": 9, "cost": 30, "cum": 170}, {"level": 10, "cost": 30, "cum": 200}, {"level": 11, "cost": 40, "cum": 240}, {"level": 12, "cost": 40, "cum": 280}, {"level": 13, "cost": 40, "cum": 320}, {"level": 14, "cost": 40, "cum": 360}, {"level": 15, "cost": 40, "cum": 400}, {"level": 16, "cost": 40, "cum": 440}, {"level": 17, "cost": 40, "cum": 480}, {"level": 18, "cost": 40, "cum": 520}, {"level": 19, "cost": 60, "cum": 580}, {"level": 20, "cost": 60, "cum": 640}, {"level": 21, "cost": 80, "cum": 720}, {"level": 22, "cost": 80, "cum": 800}, {"level": 23, "cost": 80, "cum": 880}, {"level": 24, "cost": 80, "cum": 960}, {"level": 25, "cost": 80, "cum": 1040}];
     const EYE_TABLE = [{"level": 0, "cost": 200, "cum": 200}, {"level": 1, "cost": 40, "cum": 240}, {"level": 2, "cost": 40, "cum": 280}, {"level": 3, "cost": 40, "cum": 320}, {"level": 4, "cost": 40, "cum": 360}, {"level": 5, "cost": 40, "cum": 400}, {"level": 6, "cost": 40, "cum": 440}, {"level": 7, "cost": 40, "cum": 480}, {"level": 8, "cost": 40, "cum": 520}, {"level": 9, "cost": 40, "cum": 560}, {"level": 10, "cost": 40, "cum": 600}, {"level": 11, "cost": 80, "cum": 680}, {"level": 12, "cost": 80, "cum": 760}, {"level": 13, "cost": 80, "cum": 840}, {"level": 14, "cost": 80, "cum": 920}, {"level": 15, "cost": 80, "cum": 1000}, {"level": 16, "cost": 80, "cum": 1080}, {"level": 17, "cost": 80, "cum": 1160}, {"level": 18, "cost": 80, "cum": 1240}, {"level": 19, "cost": 80, "cum": 1320}, {"level": 20, "cost": 80, "cum": 1400}, {"level": 21, "cost": 160, "cum": 1560}, {"level": 22, "cost": 160, "cum": 1720}, {"level": 23, "cost": 160, "cum": 1880}, {"level": 24, "cost": 160, "cum": 2040}, {"level": 25, "cost": 160, "cum": 2200}];
 
@@ -638,6 +649,17 @@
         if (total >= row.cum) proj = row.level;
       }
       return proj;
+    }
+
+    function isRequirementMet(item) {
+      if (!item || !item.requires) return { met: true, text: "" };
+      const reqEntry = state.legacy[item.requires.name];
+      const reqLvl = reqEntry && reqEntry.level !== "" && reqEntry.level !== undefined ? Number(reqEntry.level) : -1;
+      const met = reqLvl >= item.requires.level;
+      return {
+        met,
+        text: met ? "" : `Requires ${item.requires.name} Lvl ${item.requires.level} (5💜)`
+      };
     }
 
     function calcProgress(entry, table, unlockCost, maxTotal) {
@@ -797,13 +819,15 @@
 
       body.innerHTML = rows.map(c => {
         const p = calcProgress(state.legacy[c.name], EYE_TABLE, 200, 2200);
+        const req = isRequirementMet(c);
         const safeName = c.name.replace(/'/g, "\'");
+        const clickName = (c.owner || c.name).replace(/'/g, "\'");
         return `
-          <tr>
-            <td><div class="avatar-wrap">${avatarHtml('legacy', c.name, 'avatar-img', 'avatar-fallback', c.type)}<span class="name-link" onclick="openProfile('${safeName}')">${c.name}</span></div></td>
+          <tr style="${req.met ? "" : "opacity:0.75;"}">
+            <td><div class="avatar-wrap">${avatarHtml('legacy', c.img || c.name, 'avatar-img', 'avatar-fallback', c.type)}<span class="name-link" onclick="openProfile('${clickName}')">${c.name}</span>${req.met ? "" : `<span class="req-lock" title="${req.text}">🔒 Lvl 15 Req</span>`}</div></td>
             <td>${typeBadge(c.type)}</td>
-            <td><input type="number" min="0" max="25" placeholder="—" value="${p.lvl}" onchange="updateEntry('legacy','${safeName}','level',this.value)" />${p.projectedLvl !== "" && p.projectedLvl > (p.lvl === "" ? -1 : p.lvl) ? `<span class="proj-up" title="Projected: ${p.projectedStars.label}">→ ${p.projectedLvl}</span>` : ""}</td>
-            <td><input type="number" min="0" value="${p.cur}" onchange="updateEntry('legacy','${safeName}','cur',this.value)" /></td>
+            <td><input type="number" min="0" max="25" placeholder="—" value="${p.lvl}" ${req.met ? "" : `disabled title="${req.text}"`} onchange="updateEntry('legacy','${safeName}','level',this.value)" />${p.projectedLvl !== "" && p.projectedLvl > (p.lvl === "" ? -1 : p.lvl) ? `<span class="proj-up" title="Projected: ${p.projectedStars.label}">→ ${p.projectedLvl}</span>` : ""}</td>
+            <td><input type="number" min="0" value="${p.cur}" ${req.met ? "" : `disabled title="${req.text}"`} onchange="updateEntry('legacy','${safeName}','cur',this.value)" /></td>
             <td>${p.total.toLocaleString()}</td>
             <td>${p.toNext}</td>
             <td>${p.nextGroup}</td>
@@ -913,7 +937,7 @@
         const opts = LEGACY_PIECES.map(c => `<option value="${c.name}" ${c.name === plan.name ? "selected" : ""}>${c.name}</option>`).join("");
         return `
           <tr>
-            <td><div class="avatar-wrap">${avatarHtml('legacy', plan.name, 'avatar-img', 'avatar-fallback', (LEGACY_PIECES.find(c => c.name === plan.name) || {}).type || '')}<select onchange="updateEyePlan(${idx},'name',this.value)">${opts}</select></div></td>
+            <td><div class="avatar-wrap">${avatarHtml('legacy', ((LEGACY_PIECES.find(c => c.name === plan.name) || {}).img || plan.name), 'avatar-img', 'avatar-fallback', (LEGACY_PIECES.find(c => c.name === plan.name) || {}).type || '')}<select onchange="updateEyePlan(${idx},'name',this.value)">${opts}</select></div></td>
             <td>${p.stars.label}</td>
             <td>${p.lvl === "" ? "Locked" : p.lvl}</td>
             <td>${p.total.toLocaleString()}</td>
@@ -951,7 +975,7 @@
     // Profile Modal
     function openProfile(name) {
       const c = CHARACTERS.find(x => x.name === name);
-      const l = LEGACY_PIECES.find(x => x.name === name);
+      const legacyList = LEGACY_PIECES.filter(x => x.name === name || x.owner === name);
       document.getElementById("modalTitle").textContent = name;
 
       let html = "";
@@ -977,14 +1001,15 @@
           </div>
         `;
       }
-      if (l) {
+      legacyList.forEach(l => {
+        const req = isRequirementMet(l);
         const p = calcProgress(state.legacy[l.name], EYE_TABLE, 200, 2200);
         html += `
           <div class="modal-card">
             <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
-              ${avatarHtml('legacy', l.name, 'modal-portrait', 'modal-portrait-fallback', l.type)}
+              ${avatarHtml('legacy', l.img || l.name, 'modal-portrait', 'modal-portrait-fallback', l.type)}
               <div style="flex:1;display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:13px;color:var(--muted);text-transform:uppercase;">Legacy Piece (Eyes)</strong>
+                <strong style="font-size:13px;color:var(--muted);text-transform:uppercase;">${l.owner ? l.name.replace(l.owner + ' ', '') : 'Legacy Piece (Eyes)'}${req.met ? '' : ' <span class="req-lock">🔒 ' + req.text + '</span>'}</strong>
                 ${typeBadge(l.type)}
               </div>
             </div>
@@ -998,7 +1023,7 @@
             <div class="bar-bg" style="width:100%;margin-top:8px;"><div class="bar-fill bar-eyes" style="width:${p.pct}%"></div></div>
           </div>
         `;
-      }
+      });
       document.getElementById("modalContent").innerHTML = html;
       document.getElementById("profileModal").classList.add("open");
     }
