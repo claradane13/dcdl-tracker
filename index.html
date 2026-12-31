@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DC: Dark Legion — SyN Characters</title>
+  <title>DC: Dark Legion — Roster & Planner Tracker</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -257,7 +257,7 @@
   <header>
     <div class="brand">
       <h1>DC: Dark Legion Tracker</h1>
-      <span>SyN League Edition</span>
+      <span>Community Edition</span>
     </div>
     <div class="backup-actions">
       <button onclick="exportSave()">Export Save (.json)</button>
@@ -336,6 +336,7 @@
               <th>Next Star Group</th>
               <th>Needed for Max</th>
               <th>Stars</th>
+              <th>Skill Lvl</th>
               <th>Progress</th>
             </tr>
           </thead>
@@ -499,6 +500,19 @@
       if (n <= 15) return { label: `${count} Purple Stars`, emojis: "💜".repeat(count) };
       if (n <= 20) return { label: `${count} Gold Stars`, emojis: "💛".repeat(count) };
       return { label: `${count} Red Stars`, emojis: "❤️".repeat(count) };
+    }
+
+
+    function legacySkillInfo(lvl) {
+      if (lvl === "" || lvl === null || lvl === undefined) return { tier: "Locked", nextSkill: "Unlock (Lvl 0)" };
+      const n = Number(lvl);
+      if (isNaN(n)) return { tier: "Locked", nextSkill: "Unlock (Lvl 0)" };
+      if (n < 5) return { tier: "Base (0)", nextSkill: "5 White (Lvl 5)" };
+      if (n < 10) return { tier: "Skill 1 (5W)", nextSkill: "5 Blue (Lvl 10)" };
+      if (n < 15) return { tier: "Skill 2 (5B)", nextSkill: "5 Purple (Lvl 15)" };
+      if (n < 20) return { tier: "Skill 3 (5P)", nextSkill: "5 Gold (Lvl 20)" };
+      if (n < 25) return { tier: "Skill 4 (5G)", nextSkill: "5 Red (Lvl 25)" };
+      return { tier: "Skill 5 (Max)", nextSkill: "Maxed" };
     }
 
     function typeBadge(t) {
@@ -675,6 +689,7 @@
             <td>${p.nextGroup}</td>
             <td>${p.neededMax}</td>
             <td title="${p.stars.label}">${p.stars.emojis || p.stars.label}</td>
+            <td><span class="badge badge-other">${legacySkillInfo(p.lvl).tier}</span></td>
             <td><div class="bar-bg"><div class="bar-fill bar-eyes" style="width:${p.pct}%"></div></div></td>
           </tr>
         `;
@@ -783,7 +798,17 @@
             <td>${p.stars.label}</td>
             <td>${p.lvl === "" ? "Locked" : p.lvl}</td>
             <td>${p.total.toLocaleString()}</td>
-            <td><input type="number" min="0" max="25" value="${plan.target}" onchange="updateEyePlan(${idx},'target',this.value)" /></td>
+            <td>
+              <input type="number" min="0" max="25" value="${plan.target}" onchange="updateEyePlan(${idx},'target',this.value)" />
+              <div style="display:flex;gap:3px;margin-top:4px;">
+                <button style="padding:2px 5px;font-size:10px;" title="Unlock (Lvl 0)" onclick="updateEyePlan(${idx},'target',0)">0</button>
+                <button style="padding:2px 5px;font-size:10px;" title="Skill 1 — 5 White (Lvl 5)" onclick="updateEyePlan(${idx},'target',5)">5W</button>
+                <button style="padding:2px 5px;font-size:10px;" title="Skill 2 — 5 Blue (Lvl 10)" onclick="updateEyePlan(${idx},'target',10)">5B</button>
+                <button style="padding:2px 5px;font-size:10px;" title="Skill 3 — 5 Purple (Lvl 15)" onclick="updateEyePlan(${idx},'target',15)">5P</button>
+                <button style="padding:2px 5px;font-size:10px;" title="Skill 4 — 5 Gold (Lvl 20)" onclick="updateEyePlan(${idx},'target',20)">5G</button>
+                <button style="padding:2px 5px;font-size:10px;" title="Skill 5 — 5 Red (Lvl 25)" onclick="updateEyePlan(${idx},'target',25)">5R</button>
+              </div>
+            </td>
             <td>${needed.toLocaleString()}</td>
             <td>${tRow.cum.toLocaleString()}</td>
             <td><button class="danger" onclick="removeEyePlan(${idx})">✕</button></td>
@@ -838,6 +863,8 @@
               ${typeBadge(l.type)}
             </div>
             <div class="kv"><span>Star Level</span><span>${p.stars.emojis || p.stars.label}</span></div>
+            <div class="kv"><span>Skill Level</span><span>${legacySkillInfo(p.lvl).tier}</span></div>
+            <div class="kv"><span>Next Skill Unlock</span><span>${legacySkillInfo(p.lvl).nextSkill}</span></div>
             <div class="kv"><span>Level</span><span>${p.lvl === "" ? "Locked" : p.lvl}</span></div>
             <div class="kv"><span>Total Eyes</span><span>${p.total.toLocaleString()} / 2,200 (${p.pct}%)</span></div>
             <div class="kv"><span>To Next Level</span><span>${p.toNext}</span></div>
