@@ -1,0 +1,21 @@
+{
+  "name": "DC: Dark Legion Tracker",
+  "short_name": "DCDL Tracker",
+  "description": "Roster, Legacy Pieces, Anvil & Eye Planner",
+  "start_url": "./preview.html",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "icons": [
+    {
+      "src": "mobilelogo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "mobilelogo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
