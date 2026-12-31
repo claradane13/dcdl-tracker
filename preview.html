@@ -853,7 +853,7 @@
         const opts = MYTHIC_PLUS.map(c => `<option value="${c.name}" ${c.name === plan.name ? "selected" : ""}>${c.name}</option>`).join("");
         return `
           <tr>
-            <td><div class="avatar-wrap">${avatarHtml('characters', plan.name)}<select onchange="updateAnvilPlan(${idx},'name',this.value)">${opts}</select></div></td>
+            <td><div class="avatar-wrap">${avatarHtml('characters', plan.name, 'avatar-img', 'avatar-fallback', (CHARACTERS.find(c => c.name === plan.name) || {}).type || '')}<select onchange="updateAnvilPlan(${idx},'name',this.value)">${opts}</select></div></td>
             <td>${p.stars.label}</td>
             <td>${p.lvl === "" ? "Locked" : p.lvl}</td>
             <td>${p.total.toLocaleString()}</td>
@@ -913,7 +913,7 @@
         const opts = LEGACY_PIECES.map(c => `<option value="${c.name}" ${c.name === plan.name ? "selected" : ""}>${c.name}</option>`).join("");
         return `
           <tr>
-            <td><div class="avatar-wrap">${avatarHtml('legacy', plan.name)}<select onchange="updateEyePlan(${idx},'name',this.value)">${opts}</select></div></td>
+            <td><div class="avatar-wrap">${avatarHtml('legacy', plan.name, 'avatar-img', 'avatar-fallback', (LEGACY_PIECES.find(c => c.name === plan.name) || {}).type || '')}<select onchange="updateEyePlan(${idx},'name',this.value)">${opts}</select></div></td>
             <td>${p.stars.label}</td>
             <td>${p.lvl === "" ? "Locked" : p.lvl}</td>
             <td>${p.total.toLocaleString()}</td>
@@ -1035,7 +1035,33 @@
         if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid");
         state = Object.assign(defaultState(), parsed);
         saveState();
-        renderAll();
+    
+    // Keyboard navigation for fast bulk editing on PC (Enter / ArrowDown / ArrowUp)
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName !== "INPUT" || e.target.type !== "number") return;
+      const td = e.target.closest("td");
+      const tr = e.target.closest("tr");
+      const tbody = e.target.closest("tbody");
+      if (!td || !tr || !tbody) return;
+      if (tbody.id !== "rosterBody" && tbody.id !== "legacyBody") return;
+
+      if (e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const colIdx = Array.from(tr.children).indexOf(td);
+        const rows = Array.from(tbody.children);
+        const rowIdx = rows.indexOf(tr);
+        const nextRowIdx = e.key === "ArrowUp" ? rowIdx - 1 : rowIdx + 1;
+        if (nextRowIdx >= 0 && nextRowIdx < rows.length) {
+          const nextInput = rows[nextRowIdx].children[colIdx]?.querySelector("input");
+          if (nextInput) {
+            nextInput.focus();
+            nextInput.select();
+          }
+        }
+      }
+    });
+
+    renderAll();
         alert("Save code loaded!");
       } catch (err) {
         alert("Invalid save code. Make sure you copied the whole code with no extra text.");
