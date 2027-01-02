@@ -915,7 +915,10 @@
       state[kind] = Math.max(0, Number(val) || 0);
       saveState();
       if (kind === "anvils") renderAnvilPlans();
-      if (kind === "eyes") renderEyePlans();
+      if (kind === "eyes") {
+        renderEyePlans();
+        renderLegacy();
+      }
     }
 
     // Render Roster
@@ -984,10 +987,24 @@
         totalEyesAll += p.total;
       });
 
+      const eyesPool = Math.max(0, Number(state.eyes) || 0);
+      const eyesLeft = eyesPool - totalEyesAll;
+      const overBy = eyesLeft < 0 ? Math.abs(eyesLeft) : 0;
+      const poolStatus = eyesLeft >= 0
+        ? `<span class="status-ready">${eyesLeft.toLocaleString()} left</span>`
+        : `<span style="color:var(--red);">Over by ${overBy.toLocaleString()}!</span>`;
+
       document.getElementById("legacy-stats").innerHTML = `
         <div class="stat-card"><div class="stat-label">Legacy Pieces Unlocked</div><div class="stat-value">${unlocked} / ${LEGACY_PIECES.length}</div></div>
         <div class="stat-card"><div class="stat-label">Maxed (Lvl 25)</div><div class="stat-value">${maxed}</div></div>
-        <div class="stat-card"><div class="stat-label">Total Eyes Tracked</div><div class="stat-value">${totalEyesAll.toLocaleString()}</div></div>
+        <div class="stat-card">
+          <div class="stat-label">My Total Eyes</div>
+          <input type="number" id="legacyTotalEyesInput" min="0" value="${eyesPool}" style="width:100%;margin-top:6px;font-size:16px;font-weight:700" oninput="updateCurrency('eyes', this.value)" />
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Eyes Spent / Remaining</div>
+          <div class="stat-value" style="font-size:16px;">${totalEyesAll.toLocaleString()} / ${poolStatus}</div>
+        </div>
       `;
 
       body.innerHTML = rows.map(c => {
