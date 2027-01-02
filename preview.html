@@ -984,7 +984,7 @@
         const p = calcProgress(state.legacy[c.name], EYE_TABLE, 200, 2200);
         if (p.lvl !== "") unlocked++;
         if (p.total >= 2200) maxed++;
-        totalEyesAll += p.total;
+        totalEyesAll += p.cur;
       });
 
       const eyesPool = Math.max(0, Number(state.eyes) || 0);
