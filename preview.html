@@ -213,6 +213,22 @@
       top: 0;
     }
     tr:hover td { background: rgba(255,255,255,0.02); }
+    /* Keep the first column (Character / Legacy Piece portrait + name) locked when scrolling sideways */
+    th:first-child,
+    td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--panel);
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
+    }
+    th:first-child {
+      z-index: 3;
+      background: #13161f;
+    }
+    tr:hover td:first-child {
+      background: #1c212c;
+    }
     .avatar-wrap {
       display: inline-flex;
       align-items: center;
@@ -478,6 +494,12 @@
           <input type="number" id="currentAnvils" min="0" style="width:100%;margin-top:6px;font-size:16px;font-weight:700" oninput="updateCurrency('anvils', this.value)" />
         </div>
         <div class="stat-card">
+          <div class="stat-label">Bleed Pity (0–199)</div>
+          <input type="number" id="currentPity" min="0" max="199" style="width:100%;margin-top:6px;font-size:16px;font-weight:700" oninput="updatePity(this.value)" />
+          <div class="bar-bg" style="width:100%;margin-top:8px;"><div class="bar-fill" id="pityBarFill" style="background:linear-gradient(90deg,#dc2626,#f43f5e);width:0%"></div></div>
+          <div class="note" id="pityNote" style="margin-top:4px;font-size:11px;">200 pulls to guaranteed bleed</div>
+        </div>
+        <div class="stat-card">
           <div class="stat-label">Total Worst-Case Needed</div>
           <div class="stat-value" id="anvilTotalNeeded">0</div>
         </div>
@@ -587,6 +609,7 @@
         roster: {},       // name -> { level: ""|number, cur: number }
         legacy: {},       // name -> { level: ""|number, cur: number }
         anvils: 0,
+        pityCount: 0,
         eyes: 0,
         anvilPlans: [],     // [{ name, target }]
         eyePlans: []        // [{ name, target }]
@@ -878,6 +901,12 @@
       if (kind === "eyes") renderEyePlans();
     }
 
+    function updatePity(val) {
+      state.pityCount = Math.max(0, Math.min(199, Number(val) || 0));
+      saveState();
+      renderAnvilPlans();
+    }
+
     // Render Roster
     function renderRoster() {
       const q = document.getElementById("rosterSearch").value.toLowerCase();
@@ -995,7 +1024,12 @@
     }
 
     function renderAnvilPlans() {
+      const pity = Math.max(0, Math.min(199, Number(state.pityCount) || 0));
       document.getElementById("currentAnvils").value = state.anvils;
+      document.getElementById("currentPity").value = pity;
+      const pityPct = Math.min(100, Math.round((pity / 200) * 100));
+      document.getElementById("pityBarFill").style.width = pityPct + "%";
+      document.getElementById("pityNote").textContent = `${200 - pity} pulls to guaranteed bleed`;
       let totalWorst = 0;
 
       document.getElementById("anvilPlanBody").innerHTML = state.anvilPlans.map((plan, idx) => {
@@ -1024,11 +1058,12 @@
         `;
       }).join("") || `<tr><td colspan="10" style="color:var(--muted);text-align:center;padding:18px;">Click "+ Add Mythic+ Target" to plan your pulls.</td></tr>`;
 
-      const rem = Math.max(0, totalWorst - state.anvils);
-      document.getElementById("anvilTotalNeeded").textContent = totalWorst.toLocaleString();
+      const netWorst = totalWorst > 0 ? Math.max(0, totalWorst - pity) : 0;
+      const rem = Math.max(0, netWorst - state.anvils);
+      document.getElementById("anvilTotalNeeded").textContent = netWorst.toLocaleString();
       document.getElementById("anvilRemaining").textContent = rem.toLocaleString();
       const statusEl = document.getElementById("anvilStatus");
-      if (state.anvils >= totalWorst) {
+      if (state.anvils >= netWorst) {
         statusEl.textContent = "✅ READY";
         statusEl.className = "stat-value status-ready";
       } else {
