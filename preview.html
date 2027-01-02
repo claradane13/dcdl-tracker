@@ -364,8 +364,32 @@
     @media (max-width: 640px) {
       th, td { padding: 6px 8px; font-size: 12px; }
       input[type="number"] { width: 64px; padding: 5px 6px; }
-      .avatar-img, .avatar-fallback { width: 26px; height: 26px; }
+      .avatar-img, .avatar-fallback { width: 28px; height: 28px; }
       .hide-mobile { display: none; }
+      /* On mobile, keep the sticky first column compact (portrait only) so it doesn't eat half the screen */
+      th:first-child,
+      td:first-child {
+        width: 44px;
+        min-width: 44px;
+        max-width: 44px;
+        padding: 6px;
+        text-align: center;
+      }
+      th:first-child {
+        font-size: 0;
+      }
+      th:first-child::after {
+        content: "Hero";
+        font-size: 11px;
+      }
+      td:first-child .name-link,
+      td:first-child .req-lock {
+        display: none;
+      }
+      td:first-child .avatar-wrap {
+        gap: 0;
+        cursor: pointer;
+      }
     }
 
     .req-lock {
@@ -938,7 +962,7 @@
         const safeName = c.name.replace(/'/g, "\'");
         return `
           <tr>
-            <td><div class="avatar-wrap">${avatarHtml('characters', c.name, 'avatar-img', 'avatar-fallback', c.type)}<span class="name-link" onclick="openProfile('${safeName}')">${c.name}</span></div></td>
+            <td><div class="avatar-wrap" onclick="openProfile('${safeName}')" title="${c.name}">${avatarHtml('characters', c.name, 'avatar-img', 'avatar-fallback', c.type)}<span class="name-link">${c.name}</span></div></td>
             <td>${typeBadge(c.type)}</td>
             <td><input type="number" min="0" max="25" placeholder="—" value="${p.lvl}" onchange="updateEntry('roster','${safeName}','level',this.value)" />${p.projectedLvl !== "" && p.projectedLvl > (p.lvl === "" ? -1 : p.lvl) ? `<span class="proj-up" title="Projected: ${p.projectedStars.label}">→ ${p.projectedLvl}</span>` : ""}</td>
             <td><input type="number" min="0" value="${p.cur}" onchange="updateEntry('roster','${safeName}','cur',this.value)" /></td>
@@ -986,7 +1010,7 @@
         const clickName = (c.owner || c.name).replace(/'/g, "\'");
         return `
           <tr style="${req.met ? "" : "opacity:0.75;"}">
-            <td><div class="avatar-wrap">${avatarHtml('legacy', c.img || c.name, 'avatar-img', 'avatar-fallback', c.type)}<span class="name-link" onclick="openProfile('${clickName}')">${c.name}</span>${req.met ? "" : `<span class="req-lock" title="${req.text}">🔒 Lvl 15 Req</span>`}</div></td>
+            <td><div class="avatar-wrap" onclick="openProfile('${clickName}')" title="${c.name}">${avatarHtml('legacy', c.img || c.name, 'avatar-img', 'avatar-fallback', c.type)}<span class="name-link">${c.name}</span>${req.met ? "" : `<span class="req-lock" title="${req.text}">🔒 Lvl 15 Req</span>`}</div></td>
             <td>${typeBadge(c.type)}</td>
             <td><input type="number" min="0" max="25" placeholder="—" value="${p.lvl}" ${req.met ? "" : `disabled title="${req.text}"`} onchange="updateEntry('legacy','${safeName}','level',this.value)" />${p.projectedLvl !== "" && p.projectedLvl > (p.lvl === "" ? -1 : p.lvl) ? `<span class="proj-up" title="Projected: ${p.projectedStars.label}">→ ${p.projectedLvl}</span>` : ""}</td>
             <td><input type="number" min="0" value="${p.cur}" ${req.met ? "" : `disabled title="${req.text}"`} onchange="updateEntry('legacy','${safeName}','cur',this.value)" /></td>
